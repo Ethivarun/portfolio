@@ -5,16 +5,31 @@ import Portrait from "./Portrait";
 import RoleCalendar from "./RoleCalendar";
 
 function Hero() {
+  const heroRef = useRef(null);
   const sceneRef = useRef(null);
+
+  // Pause the looping hero animations while the hero is off screen
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      e.target.dataset.offscreen = String(!e.isIntersecting);
+    });
+    io.observe(heroRef.current);
+    return () => io.disconnect();
+  }, []);
 
   // Parallax: as you scroll past the hero, the content drifts up, fades and the portrait zooms
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
+    let last = "";
     const update = () => {
       raf = 0;
       const p = Math.min(window.scrollY / window.innerHeight, 1);
-      sceneRef.current?.style.setProperty("--p", p.toFixed(3));
+      const value = p.toFixed(3);
+      if (value === last || !sceneRef.current) return;
+      last = value;
+      for (const el of sceneRef.current.children) el.style.setProperty("--p", value);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -27,7 +42,7 @@ function Hero() {
   }, []);
 
   return (
-    <section id="home" className="hero">
+    <section id="home" className="hero" ref={heroRef}>
       <div className="hero__glow" aria-hidden="true" />
       <div className="container hero__inner" ref={sceneRef}>
         <div className="hero__text" data-reveal="left">

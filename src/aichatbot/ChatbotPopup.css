@@ -246,3 +246,9 @@
     height: min(70vh, 520px);
   }
 }
+
+/* keep the full-screen mobile menu clear of the floating chat */
+body:has(.nav__links.is-open) .chat-fab,
+body:has(.nav__links.is-open) .chat {
+  display: none;
+}

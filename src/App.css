@@ -274,14 +274,21 @@ main,
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  position: relative;
   background: var(--success);
-  box-shadow: 0 0 0 0 var(--success);
+}
+.pill__dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--success);
   animation: ping 2s infinite;
 }
 
 @keyframes ping {
-  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
-  80%, 100% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+  0% { transform: scale(1); opacity: 0.5; }
+  80%, 100% { transform: scale(3); opacity: 0; }
 }
 
 /* =========================================================
@@ -293,12 +300,20 @@ main,
   z-index: 100;
   height: var(--nav-h);
   border-bottom: 1px solid transparent;
-  transition: background 0.3s, border-color 0.3s, backdrop-filter 0.3s;
+  transition: border-color 0.3s;
 }
 
 .nav--scrolled {
-  background: var(--nav-bg);
   border-bottom-color: var(--border);
+}
+/* The blur lives on a pseudo-element: backdrop-filter on .nav itself would trap the
+   fixed full-screen mobile menu inside the 68px bar. */
+.nav--scrolled::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--nav-bg);
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   backdrop-filter: saturate(180%) blur(14px);
 }
@@ -1137,6 +1152,8 @@ main,
     flex-direction: column;
     gap: 4px;
     padding: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border: 0;
     border-radius: 0;
     background: var(--bg);
@@ -1174,11 +1191,6 @@ main,
     grid-template-columns: 1fr;
   }
 
-  /* no profile photo on tablets/phones — text-first hero */
-  .hero__photo {
-    display: none;
-  }
-
   .bento,
   .contact,
   .skills-grid {
@@ -1210,13 +1222,11 @@ main,
   --d: 0ms;
   opacity: 0;
   transform: translate3d(0, 48px, 0) scale(0.97);
-  filter: blur(6px);
+  /* opacity + transform only: animating blur() makes scrolling stutter */
   transition:
-    opacity 0.9s var(--ease) var(--d),
-    transform 1.1s var(--ease) var(--d),
-    filter 0.9s var(--ease) var(--d),
+    opacity 0.7s var(--ease) var(--d),
+    transform 0.8s var(--ease) var(--d),
     border-color 0.3s;
-  will-change: opacity, transform;
 }
 [data-reveal][data-inview="above"] { transform: translate3d(0, -48px, 0) scale(0.97); }
 
@@ -1226,12 +1236,11 @@ main,
 [data-reveal="right"] { transform: translate3d(64px, 0, 0); }
 [data-reveal="left"][data-inview="above"],
 [data-reveal="right"][data-inview="above"] { transform: translate3d(0, -40px, 0); }
-[data-reveal="blur"] { transform: scale(1.04); filter: blur(14px); }
+[data-reveal="blur"] { transform: scale(1.04); }
 
 [data-reveal][data-inview="in"] {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 
 /* hover lift still works on revealed cards (no delay on hover) */
@@ -1256,8 +1265,10 @@ main,
 }
 
 /* hero waits for the intro curtain */
-html.is-intro .hero [data-reveal] {
-  transition-delay: calc(1.7s + var(--d));
+html.is-intro-wait .hero [data-reveal][data-inview="in"] {
+  opacity: 0;
+  transform: translate3d(0, 40px, 0);
+  transition: none;
 }
 
 /* ---- Intro: letterbox curtain ---- */
@@ -1274,8 +1285,10 @@ html.is-intro .hero [data-reveal] {
   height: 50.5%;
   background: #050507;
 }
-.intro__bar--top { top: 0; animation: bar-up 1s var(--ease) 1.4s forwards; }
-.intro__bar--bottom { bottom: 0; animation: bar-down 1s var(--ease) 1.4s forwards; }
+.intro__bar--top { top: 0; }
+.intro__bar--bottom { bottom: 0; }
+.intro.is-opening .intro__bar--top { animation: bar-up 1s var(--ease) 0.15s forwards; }
+.intro.is-opening .intro__bar--bottom { animation: bar-down 1s var(--ease) 0.15s forwards; }
 @keyframes bar-up { to { transform: translateY(-100%); } }
 @keyframes bar-down { to { transform: translateY(100%); } }
 
@@ -1286,15 +1299,16 @@ html.is-intro .hero [data-reveal] {
   place-content: center;
   text-align: center;
   gap: 10px;
+  padding: 0 16px;
   color: #fff;
-  animation: intro-out 0.6s var(--ease) 1.2s forwards;
 }
+.intro.is-opening .intro__title { animation: intro-out 0.4s var(--ease) forwards; }
 .intro__name {
-  font: 600 clamp(2rem, 6vw, 4rem) / 1 var(--font-display);
-  letter-spacing: -0.03em;
-  clip-path: inset(0 0 100% 0);
-  animation: intro-in 0.9s var(--ease) 0.1s forwards;
+  /* system fonts cover Telugu and Hindi; the tall line keeps their vowel signs uncut */
+  font: 600 clamp(1.7rem, 6vw, 4rem) / 1.5 var(--font-display), "Nirmala UI", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+  animation: intro-in 0.5s var(--ease) both;
 }
+.intro__name:lang(en) { letter-spacing: -0.03em; }
 .intro__role {
   font: 500 12px var(--font);
   letter-spacing: 0.4em;
@@ -1304,10 +1318,10 @@ html.is-intro .hero [data-reveal] {
   animation: fade-in 0.8s var(--ease) 0.5s forwards;
 }
 @keyframes intro-in {
-  from { clip-path: inset(0 0 100% 0); transform: translateY(30px); }
-  to { clip-path: inset(-20% 0 -20% 0); transform: none; }
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes intro-out { to { opacity: 0; transform: scale(1.08); filter: blur(8px); } }
+@keyframes intro-out { to { opacity: 0; transform: scale(1.08); } }
 @keyframes fade-in { to { opacity: 1; } }
 
 /* ---- Scroll progress ---- */
@@ -1324,24 +1338,25 @@ html.is-intro .hero [data-reveal] {
 }
 
 /* ---- Hero parallax (driven by --p from 0 to 1 as you scroll) ---- */
-.hero__inner { --p: 0; }
+/* not inherited, so a scroll frame restyles one element instead of its whole subtree */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --recede { syntax: "<number>"; inherits: false; initial-value: 0; }
 .hero__inner > .hero__text[data-inview="in"] {
   transform: translate3d(0, calc(var(--p) * -90px), 0);
   opacity: calc(1 - var(--p) * 1.3);
-  transition: opacity 0.1s linear, transform 0.1s linear;
+  transition: none;
 }
 .hero__inner > .hero__photo[data-inview="in"] {
   transform: translate3d(0, calc(var(--p) * 60px), 0) scale(calc(1 + var(--p) * 0.12));
   opacity: calc(1 - var(--p) * 1.1);
-  transition: opacity 0.1s linear, transform 0.1s linear;
+  transition: none;
 }
 /* first-load reveal for the hero still uses the slow cinematic timing */
 html.is-intro .hero__inner > [data-inview="in"],
 .hero__inner > [data-reveal]:not([data-inview="in"]) {
   transition:
     opacity 0.9s var(--ease) var(--d),
-    transform 1.1s var(--ease) var(--d),
-    filter 0.9s var(--ease) var(--d);
+    transform 1.1s var(--ease) var(--d);
 }
 
 /* ---- Featured projects: sticky stacking frames ---- */
@@ -1351,12 +1366,21 @@ html.is-intro .hero__inner > [data-inview="in"],
   margin-bottom: 96px;
 }
 .frame {
-  --recede: 0;
   position: sticky;
   top: calc(var(--nav-h) + 24px + var(--n) * 14px);
   transform-origin: 50% 0;
   transform: scale(calc(1 - var(--recede) * 0.06));
-  filter: brightness(calc(1 - var(--recede) * 0.45));
+}
+/* dims the card underneath (much cheaper than filter: brightness) */
+.frame::after {
+  --recede: inherit;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  background: #000;
+  opacity: calc(var(--recede) * 0.45);
+  pointer-events: none;
 }
 .frame__inner {
   display: grid;
@@ -1562,8 +1586,8 @@ html.is-intro .hero__inner > [data-inview="in"],
     position: relative;
     top: auto;
     transform: none;
-    filter: none;
   }
+  .frame::after { display: none; }
   .frame__inner {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -1574,11 +1598,22 @@ html.is-intro .hero__inner > [data-inview="in"],
   .screen__body { height: 200px; }
 }
 @media (max-width: 600px) {
-  .frame { top: calc(var(--nav-h) + 12px + var(--n) * 8px); }
   .frame__inner { padding: 24px; border-radius: 20px; }
   .frames { margin-bottom: 64px; }
   [data-reveal="left"],
   [data-reveal="right"] { transform: translate3d(0, 40px, 0); }
+}
+
+/* short laptop windows: same stacking animation, with a compact card so nothing is cut off */
+@media (min-width: 961px) and (max-height: 640px) {
+  .frame { top: calc(var(--nav-h) + 10px + var(--n) * 8px); }
+  .frame__inner { min-height: 0; padding: 22px 36px; gap: 36px; }
+  .frame__text { gap: 8px; }
+  .frame__title { font-size: 1.6rem; }
+  .frame__text .muted { font-size: 15px; line-height: 1.5; }
+  .frame__highlights { gap: 5px; margin: 0; font-size: 14px; }
+  .frame .project__tech { margin-top: 2px; }
+  .screen__body { height: 220px; }
 }
 
 /* ---- Respect reduced motion ---- */
@@ -1592,7 +1627,8 @@ html.is-intro .hero__inner > [data-inview="in"],
     filter: none !important;
     clip-path: none !important;
   }
-  .frame { transform: none; filter: none; }
+  .frame { transform: none; }
+  .frame::after { display: none; }
 }
 
 /* =========================================================
@@ -1725,6 +1761,11 @@ html.is-intro .hero__inner > [data-inview="in"],
   animation: orbit-spin var(--spin) linear infinite;
 }
 
+.hero[data-offscreen="true"] *,
+.hero[data-offscreen="true"] *::after {
+  animation-play-state: paused !important;
+}
+
 @keyframes orbit-spin {
   to { transform: rotateZ(360deg); }
 }
@@ -1745,10 +1786,8 @@ html.is-intro .hero__inner > [data-inview="in"],
   height: 50px;
   margin: -25px 0 0 -25px;
   border-radius: 14px;
-  background: var(--nav-bg);
+  background: var(--bg-alt);
   border: 1px solid var(--border-strong);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px -10px var(--c), var(--shadow);
   color: var(--c);
   font-size: 24px;
@@ -2010,9 +2049,9 @@ html.is-intro .hero__inner > [data-inview="in"],
   animation: page-flip 0.75s cubic-bezier(0.55, 0.05, 0.4, 1) forwards;
 }
 @keyframes page-flip {
-  0% { transform: rotateX(0deg); filter: brightness(1); }
+  0% { transform: rotateX(0deg); }
   60% { opacity: 1; }
-  100% { transform: rotateX(-110deg) translateY(-6px); filter: brightness(0.7); opacity: 0; }
+  100% { transform: rotateX(-110deg) translateY(-6px); opacity: 0; }
 }
 
 .flipcal:hover .flipcal__page:not(.flipcal__page--flip) {
@@ -2152,6 +2191,8 @@ html.is-intro .hero__inner > [data-inview="in"],
   mix-blend-mode: normal;
 }
 ::view-transition-new(root) { z-index: 9999; }
+/* keep the page clickable while the theme spreads */
+::view-transition { pointer-events: none; }
 
 @media (min-width: 861px) and (max-width: 1240px) {
   .lamp { --len: 120px; right: 150px; }
@@ -2205,6 +2246,7 @@ html.is-intro .hero__inner > [data-inview="in"],
 }
 
 .door__frame {
+  display: block;
   position: relative;
   width: 100%;
   aspect-ratio: 5 / 8;
@@ -2487,8 +2529,8 @@ html.is-intro .hero__inner > [data-inview="in"],
   color: transparent;
 }
 @keyframes year-in {
-  from { transform: translateY(55%); opacity: 0; filter: blur(10px); }
-  to { transform: none; opacity: 1; filter: none; }
+  from { transform: translateY(55%); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 
 .story__period {
@@ -2558,15 +2600,13 @@ html.is-intro .hero__inner > [data-inview="in"],
   min-height: 52vh;
   padding: 8px 0 64px;
   opacity: 0.32;
-  filter: blur(0.6px);
   transform: scale(0.98);
   transform-origin: left center;
-  transition: opacity 0.5s, filter 0.5s, transform 0.6s var(--ease);
+  transition: opacity 0.5s, transform 0.6s var(--ease);
 }
 .story__item:last-child { min-height: 0; padding-bottom: 0; }
 .story__item.is-active {
   opacity: 1;
-  filter: none;
   transform: none;
 }
 .story__dot {
@@ -2633,5 +2673,37 @@ html.is-intro .hero__inner > [data-inview="in"],
   .lamp__hint,
   .flipcal__page--flip,
   .story__year-num { animation: none !important; }
-  .story__item { opacity: 1; filter: none; transform: none; }
+  .story__item { opacity: 1; transform: none; }
+}
+
+/* ---------- Portrait on tablets and phones ---------- */
+@media (max-width: 860px) {
+  .hero { padding-top: calc(var(--nav-h) + 28px); }
+  .hero__inner { gap: 28px; }
+  .hero__photo { order: -1; } /* photo first, text below */
+  .portrait {
+    --disc: min(360px, 72vw);  /* circle size */
+    --orbit: min(440px, 82vw); /* icon ring size */
+    max-width: calc(var(--orbit) + 42px);
+  }
+  /* flat layers: the icons always pass behind the photo, never over it */
+  .portrait__stage { transform-style: flat; }
+  .orbit { z-index: 1; }
+  .portrait--cutout .portrait__photo { z-index: 2; }
+  .portrait__status { bottom: -14px; z-index: 3; }
+  /* stacked layout is taller than the screen: parallax would fade text still being read */
+  .hero__inner > .hero__text[data-inview="in"],
+  .hero__inner > .hero__photo[data-inview="in"] {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 600px) {
+  .orbit__icon {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border-radius: 11px;
+    font-size: 18px;
+  }
 }

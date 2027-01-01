@@ -100,9 +100,11 @@ function Footer() {
             <a href={`mailto:${profile.email}`}><FiMail /> {profile.email}</a>
             <a href={`tel:${profile.phone.replace(/\s/g, "")}`}><FiPhone /> {profile.phone}</a>
             <span><FiMapPin /> {profile.location}</span>
-            <a href={profile.resume} target="_blank" rel="noreferrer" className="footer__resume">
-              <FiDownload /> Download resume
-            </a>
+            {profile.resume && (
+              <a href={profile.resume} target="_blank" rel="noreferrer" className="footer__resume">
+                <FiDownload /> Download resume
+              </a>
+            )}
           </div>
         </div>
 

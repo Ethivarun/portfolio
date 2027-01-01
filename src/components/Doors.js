@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FiCheck } from "react-icons/fi";
 import { profile } from "../data/profile";
+import { enterRoom, roomPath } from "../hooks/useRoom";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -11,9 +12,26 @@ const Handle = ({ side = "right" }) => (
   </span>
 );
 
-function Door({ s, i }) {
-  const [open, setOpen] = useState(false);
-  const toggle = () => setOpen((o) => !o);
+const OPEN_MS = 700; // let the door swing open before walking in
+
+function Door({ s, i, room }) {
+  const [opening, setOpening] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const open = opening || room === s.slug;
+
+  const enter = (e) => {
+    // leave "open in new tab" clicks to the browser
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (document.querySelector(".door.is-open")) return; // already walking through a door
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    setOpening(true);
+    timer.current = setTimeout(() => {
+      enterRoom(s.slug);
+      setOpening(false);
+    }, still ? 0 : OPEN_MS);
+  };
 
   const leaves =
     s.open === "double" ? (
@@ -41,20 +59,12 @@ function Door({ s, i }) {
     );
 
   return (
-    <div className={`door door--${s.open} ${open ? "is-open" : ""}`} style={{ "--door": s.color }} data-reveal="zoom">
-      <div
+    <div className={`door door--${s.open} ${open ? "is-open" : ""}`} style={{ "--door": s.color }} data-door={s.slug} data-reveal="zoom">
+      <a
         className="door__frame"
-        role="button"
-        tabIndex={0}
-        aria-expanded={open}
-        aria-label={`${open ? "Close" : "Open"} the ${s.title} door`}
-        onClick={toggle}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            toggle();
-          }
-        }}
+        href={roomPath(s.slug)}
+        aria-label={`Enter the ${s.title} room`}
+        onClick={enter}
       >
         <span className="door__room">
           <span className="door__content">
@@ -71,16 +81,16 @@ function Door({ s, i }) {
           </span>
         </span>
         {leaves}
-      </div>
+      </a>
       <span className="door__caption">
         {s.title}
-        <small>{open ? "Click to close" : "Click to open"}</small>
+        <small>Click to enter</small>
       </span>
     </div>
   );
 }
 
-function Doors() {
+function Doors({ room }) {
   return (
     <section id="services" className="section doors-section">
       <div className="container">
@@ -92,7 +102,7 @@ function Doors() {
 
         <div className="doors">
           {profile.services.map((s, i) => (
-            <Door key={s.title} s={s} i={i} />
+            <Door key={s.slug} s={s} i={i} room={room} />
           ))}
         </div>
       </div>

@@ -61,15 +61,16 @@ function FeatureStack({ items }) {
       raf = 0;
       const cards = wrap.current?.querySelectorAll(".frame");
       if (!cards) return;
+      // read every position first, then write — mixing the two forces extra layouts
+      const rects = Array.from(cards, (card) => card.getBoundingClientRect());
       cards.forEach((card, i) => {
-        const next = cards[i + 1];
-        let p = 0;
-        if (next) {
-          const a = card.getBoundingClientRect();
-          const b = next.getBoundingClientRect();
-          p = Math.min(Math.max(1 - (b.top - a.top) / a.height, 0), 1);
-        }
-        card.style.setProperty("--recede", p.toFixed(3));
+        const a = rects[i];
+        const b = rects[i + 1];
+        const p = b ? Math.min(Math.max(1 - (b.top - a.top) / a.height, 0), 1) : 0;
+        const value = p.toFixed(3);
+        if (card.dataset.recede === value) return;
+        card.dataset.recede = value;
+        card.style.setProperty("--recede", value);
       });
     };
     const onScroll = () => {

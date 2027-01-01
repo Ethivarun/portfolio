@@ -10,30 +10,36 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import LampCord from "./components/LampCord";
 import ChatbotPopup from "./aichatbot/ChatbotPopup";
+import Room from "./components/Room";
 import useReveal from "./hooks/useReveal";
+import useRoom from "./hooks/useRoom";
 import { Intro, ScrollProgress } from "./components/Cinematic";
 
 import "./App.css";
 
 function App() {
   useReveal();
+  const room = useRoom(); // which door we are behind, if any
 
   return (
     <>
       <Intro />
-      <ScrollProgress />
-      <Navbar />
-      <LampCord />
-      <main>
-        <Hero />
-        <About />
-        <Story />
-        <Doors />
-        <Skills />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
+      <div className="home" inert={Boolean(room)}>
+        <ScrollProgress />
+        <Navbar />
+        <LampCord />
+        <main>
+          <Hero />
+          <About />
+          <Story />
+          <Doors room={room} />
+          <Skills />
+          <Projects />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+      <Room slug={room} />
       <ChatbotPopup />
     </>
   );

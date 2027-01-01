@@ -57,8 +57,21 @@ function Navbar() {
     return () => io.disconnect();
   }, []);
 
+  // Lock page scroll while the mobile menu is open. The lock must always be released,
+  // so the menu also closes on Escape and when the window grows to the desktop layout.
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const close = () => setOpen(false);
+    const onKey = (e) => e.key === "Escape" && close();
+    const desktop = window.matchMedia("(min-width: 861px)");
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", close);
+    };
   }, [open]);
 
   return (
@@ -80,16 +93,20 @@ function Navbar() {
               {l.label}
             </a>
           ))}
-          <a href={profile.resume} target="_blank" rel="noreferrer" className="btn btn--primary nav__resume-mobile">
-            <FiDownload /> Resume
-          </a>
+          {profile.resume && (
+            <a href={profile.resume} target="_blank" rel="noreferrer" className="btn btn--primary nav__resume-mobile">
+              <FiDownload /> Resume
+            </a>
+          )}
         </nav>
 
         <div className="nav__actions">
           <LocalTime />
-          <a href={profile.resume} target="_blank" rel="noreferrer" className="btn btn--ghost btn--sm nav__resume">
-            <FiDownload /> Resume
-          </a>
+          {profile.resume && (
+            <a href={profile.resume} target="_blank" rel="noreferrer" className="btn btn--ghost btn--sm nav__resume">
+              <FiDownload /> Resume
+            </a>
+          )}
           <button
             className="icon-btn nav__toggle"
             aria-label={open ? "Close menu" : "Open menu"}

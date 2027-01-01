@@ -6,6 +6,12 @@ export const profile = {
   shortName: "Varun",
   // Flip-calendar in the hero cycles through these (keep them short)
   roles: ["Full Stack Developer", "Frontend Engineer", "API Developer", "Automation Builder"],
+  // Opening animation: shown one after another, in this order
+  greetings: [
+    { lang: "en", text: "Madaka Ethivarun" },
+    { lang: "te", text: "మడక ఎతివరుణ్" },
+    { lang: "hi", text: "मडक एतिवरुण" },
+  ],
   timezone: "Asia/Kolkata", // shown as "Local time" in the navbar
   workMode: "Remote · Hybrid — India",
   tagline:
@@ -15,12 +21,12 @@ export const profile = {
 
   email: "varun.madaka@gmail.com",
   phone: "+91 7330920535",
-  // TODO: put your real profile URLs here (leave "" to hide a link)
-  github: "",
-  linkedin: "",
+  // Leave "" to hide a link
+  github: "https://github.com/Ethivarun",
+  linkedin: "https://www.linkedin.com/in/madaka-ethivarun",
 
-  resume: "/resume1.pdf",
-  photo: "/avatar.png",
+  resume: "", // "" hides every resume button; set "/resume1.pdf" to show them again
+  photo: "/avatar.webp",
   photoCutout: true,   // true only if you used the transparent-background version
 
 
@@ -63,8 +69,8 @@ export const profile = {
     degree: "B.Tech — Electronics & Communication Engineering",
     school: "Vel Tech Rangarajan Dr. Sagunthala R&D Institute of Science and Technology",
     period: "2020 – 2024",
-    // TODO: confirm — the old About section said 9.0, the chatbot said 8.2
-    cgpa: "8.2",
+    // Leave "" to hide CGPA
+    cgpa: "",
   },
 
   certifications: ["Atlassian Jira Fundamentals", "Python Programming"],
@@ -109,7 +115,6 @@ export const profile = {
       title: "B.Tech — Electronics & Communication",
       org: "Vel Tech Rangarajan Dr. Sagunthala R&D Institute",
       points: [
-        "Graduated with a CGPA of 8.2.",
         "Built a Bluetooth-controlled river-cleaning boat prototype.",
       ],
     },
@@ -129,34 +134,70 @@ export const profile = {
   // open: "swing-left" | "swing-right" | "double" | "slide-up"
   services: [
     {
-      title: "Web Development",
-      plate: "WEB DEV",
-      subtitle: "From idea to production",
-      points: ["Responsive React interfaces", "Reusable component systems", "Fast, accessible UI"],
+      slug: "web-apps", // address of the room: /services/web-apps
+      title: "Web Apps",
+      intro: "I build web apps from the screens people use to the APIs behind them.",
+      details: [ // one line for each point, in the same order
+        "Screens built from reusable React components, so the whole app stays consistent.",
+        "The backend that handles your data and connects it to the screens.",
+        "Layouts that adapt to phones, tablets and desktops.",
+      ],
+      tools: ["React", "JavaScript", "Node.js", "REST APIs", "Mantine UI", "Bootstrap"],
+      projects: ["Form.io Custom Components", "Developer Docs Portal", "Clinic Dashboard"], // titles from "projects" below
+      plate: "WEB APPS",
+      subtitle: "React, front to back",
+      points: ["React interfaces", "Node.js & REST APIs", "Works on every screen"],
       color: "#2c4a86",
       open: "swing-left",
     },
     {
-      title: "Business Apps",
-      plate: "BUSINESS APPS",
+      slug: "business-software", // address of the room: /services/business-software
+      title: "Business Software",
+      intro: "I build complete applications that run daily business work: selling, teaching, hiring and managing people.",
+      details: [ // one line for each point, in the same order
+        "Live views of the numbers that matter, like those in my commerce and learning platforms.",
+        "Each person sees only the screens and actions meant for their role.",
+        "Razorpay payments built into the app.",
+      ],
+      tools: ["React", "Form.io", "Keycloak", "Mantine UI", "Razorpay", "Docker"],
+      projects: ["Commerce & Inventory Hub", "Learning Management System", "Candidate Lifecycle CRM", "HRMS Portal"], // titles from "projects" below
+      plate: "BUSINESS SOFTWARE",
       subtitle: "E-com · LMS · CRM · HRMS",
-      points: ["Dashboards & admin panels", "Role-based access", "End-to-end delivery"],
+      points: ["Dashboards & reports", "Role-based access", "Online payments"],
       color: "#4b3f73",
       open: "swing-right",
     },
     {
+      slug: "automation", // address of the room: /services/automation
       title: "Automation",
+      intro: "I connect forms, checks and data so repeated tasks run without someone doing them by hand.",
+      details: [ // one line for each point, in the same order
+        "One-time codes are sent and checked as part of the flow.",
+        "Submitting a form starts the next step by itself.",
+        "Form data goes straight to the database, with no copying and pasting.",
+      ],
+      tools: ["Activepieces", "Form.io", "MongoDB", "REST APIs"],
+      projects: ["Workflow Automation", "Form.io Custom Components"], // titles from "projects" below
       plate: "AUTOMATION",
-      subtitle: "Workflows that run themselves",
-      points: ["Activepieces flows", "OTP & form automation", "Form.io integrations"],
+      subtitle: "Less manual work",
+      points: ["OTP verification", "Form workflows", "Automatic data saving"],
       color: "#3f6650",
       open: "double",
     },
     {
-      title: "Auth & APIs",
-      plate: "AUTH & APIs",
-      subtitle: "Secure, connected systems",
-      points: ["Keycloak single sign-on", "REST & PostgREST APIs", "MongoDB / SQL data"],
+      slug: "login-security", // address of the room: /services/login-security
+      title: "Login & Security",
+      intro: "I set up secure sign-in, so people log in once and reach every app they are allowed to use.",
+      details: [ // one line for each point, in the same order
+        "Sign in once and move between connected apps without logging in again.",
+        "Access is decided by role, so people see only what they should.",
+        "Each app checks that the login is valid before it gives access.",
+      ],
+      tools: ["Keycloak", "React", "Node.js", "REST APIs"],
+      projects: ["SSO with Keycloak", "HRMS Portal"], // titles from "projects" below
+      plate: "LOGIN & SECURITY",
+      subtitle: "One login, many apps",
+      points: ["Keycloak single sign-on", "User roles", "Token validation"],
       color: "#a5532a",
       open: "slide-up",
     },
