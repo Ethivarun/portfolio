@@ -8,9 +8,9 @@ export const profile = {
   roles: ["Full Stack Developer", "Frontend Engineer", "API Developer", "Automation Builder"],
   // Opening animation: shown one after another, in this order
   greetings: [
-    { lang: "en", text: "Madaka Ethivarun" },
-    { lang: "te", text: "మడక ఎతివరుణ్" },
-    { lang: "hi", text: "मडक एतिवरुण" },
+    { lang: "en", text: "Madaka Ethivarun", role: "Full Stack Developer" },
+    { lang: "te", text: "మడక ఎతివరుణ్", role: "ఫుల్ స్టాక్ డెవలపర్" },
+    { lang: "hi", text: "मडक एतिवरुण", role: "फुल स्टैक डेवलपर" },
   ],
   timezone: "Asia/Kolkata", // shown as "Local time" in the navbar
   workMode: "Remote · Hybrid — India",

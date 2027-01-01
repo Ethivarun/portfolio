@@ -1,51 +1,101 @@
-/* Floating action button */
+/* Doorbell: a brass plate with a lit push button */
 .chat-fab {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 54px;
+  height: 74px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background:
+    /* two screws */
+    radial-gradient(circle at 50% 5px, #6b4914 1.4px, transparent 2px),
+    radial-gradient(circle at 50% calc(100% - 4px), #6b4914 1.4px, transparent 2px),
+    linear-gradient(150deg, #f8e3a2, #d0a447 48%, #94691f);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 10px 22px -8px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease);
+}
+.chat-fab:hover { transform: translateY(-2px); }
+
+.bell__push {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border: 0;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
-  font-size: 24px;
-  cursor: pointer;
-  box-shadow: 0 12px 32px -8px var(--accent);
-  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+  background: radial-gradient(circle at 38% 30%, #fffdf6, #ffe3a3 60%, #e9b04d);
+  box-shadow: 0 0 0 3px #5d3f12, 0 3px 5px 2px rgba(0, 0, 0, 0.35);
+  color: #4a310b;
+  font-size: 18px;
+  transition: transform 0.12s, box-shadow 0.12s;
 }
-
-.chat-fab:hover {
-  transform: translateY(-2px) scale(1.04);
+.bell__text {
+  color: #3a2906;
+  font: 700 10px/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
-
-.chat-fab:not(.is-open)::after {
+/* the lit button breathes softly, so people notice it */
+.bell__push::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -7px;
   border-radius: 50%;
-  border: 2px solid var(--accent);
-  animation: fab-ring 2.4s var(--ease) infinite;
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.9) 45%, transparent 70%);
+  z-index: -1;
+  animation: bell-glow 2.6s ease-in-out infinite;
 }
+.chat-fab { isolation: isolate; }
+.chat-fab.is-open .bell__push::before { display: none; }
+@keyframes bell-glow { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 
-@keyframes fab-ring {
-  0% { transform: scale(1); opacity: 0.6; }
-  100% { transform: scale(1.5); opacity: 0; }
+/* pressed */
+.chat-fab:active .bell__push,
+.chat-fab.is-ringing .bell__push { transform: scale(0.9); box-shadow: 0 0 0 3px #5d3f12, 0 1px 2px rgba(0, 0, 0, 0.35); }
+.chat-fab.is-ringing .bell__push svg { transform-origin: 50% 10%; animation: bell-ring 0.65s ease-in-out both; }
+@keyframes bell-ring {
+  15% { transform: rotate(24deg); }
+  35% { transform: rotate(-22deg); }
+  55% { transform: rotate(16deg); }
+  75% { transform: rotate(-10deg); }
 }
+/* "ding" waves */
+.chat-fab.is-ringing::before,
+.chat-fab.is-ringing::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  border-radius: 50%;
+  border: 2px solid #e9b04d;
+  animation: bell-wave 0.6s ease-out both;
+  pointer-events: none;
+}
+.chat-fab.is-ringing::after { animation-delay: 0.18s; }
+@keyframes bell-wave { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(2); opacity: 0; } }
 
 /* Panel */
 .chat {
   position: fixed;
   right: 24px;
-  bottom: 92px;
+  bottom: 110px;
   z-index: 1000;
   display: flex;
   flex-direction: column;
   width: 370px;
-  height: min(540px, calc(100vh - 140px));
+  height: min(540px, calc(100vh - 158px));
   border-radius: 20px;
   border: 1px solid var(--border-strong);
   background: var(--bg);
@@ -234,16 +284,16 @@
   .chat-fab {
     right: 16px;
     bottom: 16px;
-    width: 52px;
-    height: 52px;
+    width: 50px;
+    height: 70px;
   }
 
   .chat {
     right: 12px;
     left: 12px;
-    bottom: 80px;
+    bottom: 98px;
     width: auto;
-    height: min(70vh, 520px);
+    height: min(70vh, 520px, calc(100vh - 110px));
   }
 }
 

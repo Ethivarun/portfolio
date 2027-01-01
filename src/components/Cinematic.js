@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { profile } from "../data/profile";
 
-const GREETING_MS = 1000; // time for each language
+const GREETING_MS = 800; // time for each language
 const CURTAIN_MS = 1400; // curtain opening + hero sliding in
 
 /**
@@ -63,7 +63,7 @@ export function Intro() {
       <div className="intro__bar intro__bar--bottom" />
       <div className="intro__title">
         <span key={greeting.lang} lang={greeting.lang} className="intro__name">{greeting.text}</span>
-        <span className="intro__role">{profile.roles[0]}</span>
+        <span key={`${greeting.lang}-role`} lang={greeting.lang} className="intro__role">{greeting.role}</span>
       </div>
     </div>
   );

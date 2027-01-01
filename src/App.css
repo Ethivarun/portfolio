@@ -1310,13 +1310,16 @@ html.is-intro-wait .hero [data-reveal][data-inview="in"] {
 }
 .intro__name:lang(en) { letter-spacing: -0.03em; }
 .intro__role {
-  font: 500 12px var(--font);
+  font: 500 12px/1.8 var(--font), "Nirmala UI", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
   letter-spacing: 0.4em;
   text-transform: uppercase;
   color: #8b7cff;
   opacity: 0;
-  animation: fade-in 0.8s var(--ease) 0.5s forwards;
+  animation: fade-in 0.45s var(--ease) 0.12s forwards;
 }
+/* Telugu and Hindi letters join up, so they need less spacing and a larger size */
+.intro__role:lang(te),
+.intro__role:lang(hi) { font-size: 16px; line-height: 1.35; letter-spacing: 0.06em; }
 @keyframes intro-in {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }

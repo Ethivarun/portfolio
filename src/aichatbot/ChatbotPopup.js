@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FiMessageCircle, FiX, FiSend } from "react-icons/fi";
+import { FiBell, FiX, FiSend } from "react-icons/fi";
 import { profile } from "../data/profile";
 import "./ChatbotPopup.css";
 
 const SUGGESTIONS = ["Skills", "Experience", "Projects", "Education", "Contact"];
+
+const RING_MS = 650; // the bell rings, then the chat opens
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 // whole-word match, so "hi" doesn't match "hire" or "this"
@@ -60,6 +62,9 @@ function getBotReply(question) {
 
 function ChatbotPopup() {
   const [open, setOpen] = useState(false);
+  const [ringing, setRinging] = useState(false);
+  const ringTimer = useRef(null);
+  const openedAt = useRef(0);
   const [typing, setTyping] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState([
@@ -79,6 +84,27 @@ function ChatbotPopup() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
+  useEffect(() => () => clearTimeout(ringTimer.current), []);
+
+  const pressBell = () => {
+    if (open) {
+      // an impatient second press must not close the chat the moment it opens
+      if (Date.now() - openedAt.current > 600) setOpen(false);
+      return;
+    }
+    if (ringing) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(true);
+      return;
+    }
+    setRinging(true);
+    ringTimer.current = setTimeout(() => {
+      setRinging(false);
+      openedAt.current = Date.now();
+      setOpen(true);
+    }, RING_MS);
+  };
+
   const send = (text) => {
     const msg = text.trim();
     if (!msg || typing) return;
@@ -94,11 +120,14 @@ function ChatbotPopup() {
   return (
     <>
       <button
-        className={`chat-fab ${open ? "is-open" : ""}`}
-        aria-label={open ? "Close chat" : "Open chat"}
-        onClick={() => setOpen((o) => !o)}
+        type="button"
+        className={`chat-fab ${open ? "is-open" : ""} ${ringing ? "is-ringing" : ""}`}
+        aria-label={open ? "Close chat" : "Ring the bell to open chat"}
+        aria-expanded={open}
+        onClick={pressBell}
       >
-        {open ? <FiX /> : <FiMessageCircle />}
+        <span className="bell__push">{open ? <FiX /> : <FiBell />}</span>
+        <span className="bell__text">{open ? "Close" : "Chat"}</span>
       </button>
 
       {open && (
